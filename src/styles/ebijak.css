@@ -544,7 +544,7 @@ html { font-size: clamp(16px, calc(0.5vw + 0.55vh + 5px), 19px); }
    bisa digulir di dalam halaman sehingga tidak pernah keluar dari kertas. */
 @media (min-width: 921px) {
   .storybook-chapter.chapter-two .chapter-scene .library-book {
-    height: min(calc(100dvh - 270px), 620px);
+    height: min(calc(100dvh - 236px), 640px);
     min-height: 0;
     grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
@@ -622,3 +622,307 @@ html { font-size: clamp(16px, calc(0.5vw + 0.55vh + 5px), 19px); }
 }
 .storybook-chapter .chapter-scene .reading-aside .pronunciation summary::before { content: "▸"; margin-right: 8px; transition: transform .15s; }
 .storybook-chapter .chapter-scene .reading-aside .pronunciation details[open] summary::before { transform: rotate(90deg); }
+
+/* Bab 2: penunjuk alur baca Segmen 1 → Segmen 2 → Segmen 3 → Infografis (sesuai storyboard L-05). */
+.segment-steps { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 0 auto 8px; padding: 0; list-style: none; counter-reset: none; }
+.segment-steps li { position: relative; padding: 5px 14px; border: 2px solid #e2cf9f; border-radius: 999px; background: #fffaecee; color: #5b5140; font-size: .92rem; font-weight: 700; line-height: 1.2; }
+.segment-steps li + li::before { content: "›"; position: absolute; left: -9px; top: 50%; transform: translateY(-50%); color: #fff5d9; font-weight: 800; text-shadow: 0 1px 2px #0006; }
+.segment-steps li[data-state="current"] { border-color: #e0a33a; background: #f6cf6b; color: #3b2a10; }
+.segment-steps li[data-state="done"] { border-color: #8fbf8a; background: #e5f3dd; color: #24502f; }
+.segment-steps li[data-state="done"]::after { content: " ✓"; }
+.library-segment-label { white-space: nowrap; display: inline-block; margin-bottom: 2px; padding: 1px 10px; border-radius: 999px; background: #f2d487; color: #4a381b; font-size: .8rem; font-weight: 800; }
+
+/* Bab 2 cerita: teks di halaman kiri (bisa digulir), gambar + Jeda Prediksi di halaman kanan. */
+@media (min-width: 921px) {
+  .chapter-two .library-book.story-spread .story-text-page .library-passage { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  .chapter-two .library-book.story-spread .story-text-page .library-passage > p { font-size: clamp(1.02rem, 1.15vw, 1.2rem); line-height: 1.6; }
+  .chapter-two .library-book.story-spread .story-task-page { gap: 10px; }
+  .chapter-two .library-book.story-spread .story-task-page .library-story-art { flex: 1 1 auto; min-height: 90px; height: 0; border-radius: 12px; object-fit: cover; }
+  .chapter-two .library-book.story-spread .library-checkpoint textarea { min-height: 64px; }
+}
+.chapter-two .library-book.story-spread .library-checkpoint strong { display: block; margin-bottom: 6px; }
+@media (min-width: 921px) {
+  .chapter-two .library-book.story-spread .story-task-page { overflow-y: auto; scrollbar-width: thin; }
+  .chapter-two .library-book.story-spread .story-task-page .library-story-art { min-height: 70px; }
+  .chapter-two .library-book.story-spread .library-checkpoint { flex: none; }
+  .chapter-two .library-book.story-spread .library-checkpoint .chapter-actions { margin-top: 6px; }
+}
+@media (min-width: 921px) and (max-height: 700px) {
+  .chapter-two .library-book.story-spread .library-checkpoint strong { font-size: .92rem; line-height: 1.35; }
+  .chapter-two .library-book.story-spread .library-checkpoint textarea { min-height: 46px; }
+}
+
+/* Bab 1 "Tebak Isi Bacaan!": tiga kolom pendek + tingkat keyakinan (storyboard L-04). */
+.prediction-fields { display: grid; gap: 8px; margin: 6px 0 8px; }
+.prediction-field { display: grid; gap: 3px; font-weight: 700; font-size: .95rem; color: #2b3a2e; }
+.prediction-field textarea { min-height: 0 !important; height: auto; padding: 6px 10px; font-size: .98rem; line-height: 1.35; resize: vertical; }
+.prediction-confidence { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; border: 0; }
+.prediction-confidence legend { width: 100%; margin-bottom: 4px; padding: 0; font-weight: 700; font-size: .95rem; color: #2b3a2e; }
+.prediction-confidence label { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px; border: 2px solid #e2cf9f; border-radius: 999px; background: #fffaf0; cursor: pointer; font-weight: 600; font-size: .95rem; }
+.prediction-confidence label:has(input:checked) { border-color: #4f895f; background: #e5f3dd; }
+.prediction-confidence input { width: 18px; height: 18px; accent-color: #4f895f; }
+[data-original-prediction] { white-space: pre-line; }
+/* L-09: tombol oranye [Ulangi Materi] dan hijau [Ulangi Kuis]. */
+.quiz-retry .chapter-button.quiz-retry-material { border-color: #c9772a; background: linear-gradient(#f6b46a, #e8913f); color: #3a1f05; }
+.quiz-retry .chapter-button.quiz-retry-again { border-color: #3e7a4d; background: linear-gradient(#7cc48a, #4f9b5f); color: #0f2b17; }
+.storybook-chapter .chapter-scene .prediction-card .prediction-confidence { display: flex; flex-wrap: nowrap; gap: 6px; }
+.storybook-chapter .chapter-scene .prediction-card .prediction-confidence label { flex: 1 1 0; width: auto; min-width: 0; margin: 0; justify-content: center; white-space: nowrap; font-size: .9rem; padding: 4px 8px; }
+.storybook-chapter .chapter-scene .prediction-card .prediction-field textarea { min-height: 0; height: 2.6em; margin: 0; }
+.storybook-chapter .chapter-scene .prediction-card .prediction-fields { gap: 6px; }
+.storybook-chapter .chapter-scene .prediction-card #prediction-prompt { margin: 0 0 4px; }
+.storybook-chapter .chapter-scene .prediction-card button[type="submit"] { min-height: 48px; padding: 8px 26px; font-size: 1.05rem; }
+
+/* Tombol Dengarkan (narasi audio) dan tambahan L-06 / L-09. */
+.listen-button { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+.listen-button small { font-size: .8rem; color: #6b5a3a; }
+.opening-guide .listen-button { margin-top: 4px; }
+.opening-guide.is-compact .listen-button { grid-column: 1 / -1; justify-content: flex-start; }
+.action-feedback .action-value { display: block; margin-top: 6px; font-style: normal; font-weight: 700; color: #24502f; }
+.quiz-retry { max-width: 520px; }
+.quiz-retry .quiz-retry-art { width: min(100%, 260px); height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; }
+.quiz-retry-score { margin: 4px 0; font-size: 1.1rem; }
+.quiz-retry-score span { color: #6b5a3a; font-size: .9rem; }
+.quiz-retry-topics { margin: 10px 0; padding: 8px 12px; border-radius: 12px; background: #fff3d6; text-align: left; font-size: .95rem; }
+.quiz-retry-topics ul { margin: 4px 0 0; padding-left: 20px; }
+.quiz-retry .listen-button { margin: 4px 0 6px; }
+.quiz-retry .quiz-retry-fix { display: block; margin: 10px auto 0; font-size: .9rem; }
+.reflection-banner .listen-button { justify-content: flex-start; margin-top: 4px; }
+/* Bab 3: setelah aksi terbaik dipilih, gambar situasi dipendekkan agar kotak alasan muat tanpa mengecilkan buku. */
+@media (min-width: 921px) {
+  .action-case.is-solved .action-situation .action-scene { min-height: 0; height: clamp(110px, 20dvh, 190px); }
+  .action-case.is-solved .action-situation .action-items li { width: 74px; padding: 4px; }
+  .action-case.is-solved .action-situation .action-items img { width: 40px; height: 40px; }
+  .action-case.is-solved .action-situation .action-text { display: none; }
+}
+/* L-09: pop-up remedial muat di layar laptop. */
+.quiz-retry .quiz-retry-art { max-height: 18dvh; width: auto; max-width: 240px; }
+.quiz-retry h2 { margin: 6px 0 2px; }
+.quiz-retry-topics ul { columns: 2; column-gap: 18px; font-size: .88rem; }
+@media (max-width: 560px) { .quiz-retry-topics ul { columns: 1; } }
+@media (min-width: 921px) {
+  .storybook-chapter .chapter-scene .storybook-spread.action-case { height: min(calc(100dvh - 280px), 560px); min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .storybook-chapter .chapter-scene .storybook-spread.action-case > .action-page { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #b99a66 transparent; padding-right: 6px; }
+}
+
+/* Storyboard pass: L-01 subjudul + narasi, L-02 Daftar Isi, Bab 2 kalimat sebab-akibat. */
+.landing-page .intro-subtitle { margin-top: clamp(8px, 1.6vh, 14px); color: #205431; font-size: clamp(.95rem, 1.35vw, 1.15rem); font-weight: 800; }
+.landing-page .intro-copy { margin-top: clamp(6px, 1.4vh, 12px); }
+.landing-page .topic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: clamp(13px, 2vh, 21px); }
+.landing-page .topic-row .topic { margin-bottom: 0; }
+.landing-page .listen-button .chapter-button { min-height: 34px; padding: 4px 14px; border-radius: 999px; font-size: .85rem; }
+.toc-intro-row { display: flex; align-items: center; justify-content: center; gap: 12px; max-width: 760px; margin: 0 auto 12px; text-align: left; }
+.toc-intro-row p { margin: 0 !important; }
+.toc-intro-row .listen-button { flex: none; }
+.toc-intro-row .listen-button .chapter-button, .toc-head .listen-button .chapter-button { min-height: 34px; padding: 4px 14px; border-radius: 999px; font-size: .85rem; }
+.toc-badge { align-self: start; }
+@media (max-width: 640px) { .toc-intro-row { flex-direction: column; text-align: center; } }
+.pair-sentences { margin-top: 10px; padding: 10px 14px; border: 2px dashed #8dbb6c; border-radius: 14px; background: #f6fbef; color: #2f3b22; font-size: .95rem; line-height: 1.45; }
+.pair-sentences ol { margin: 6px 0 0; padding-left: 1.3em; }
+.pair-sentences li + li { margin-top: 4px; }
+.pair-sentences mark { padding: 0 .25em; border-radius: 6px; background: #ffd98a; color: #4a2c00; font-weight: 800; }
+
+/* ===== Tampilan HP (≤ 620px) ===== */
+@media (max-width: 760px) {
+    /* L-01: logo + 4 tombol ikon tidak boleh melebarkan halaman. */
+    .landing-page .site-shell { overflow-x: clip; }
+    .landing-page .site-shell > * { min-width: 0; }
+    .landing-page .site-header { gap: 6px; }
+    .landing-page .landing-nav { gap: 5px; flex: none; }
+    .landing-page .nav-button { min-width: 40px; min-height: 40px; border-radius: 12px; }
+    .landing-page .brand { min-width: 0; }
+    .landing-page .brand small { display: none; }
+    .landing-page .intro { width: 100%; }
+}
+@media (max-width: 620px) {
+    /* L-02 Peta: HUD muat satu baris, pintasan tidak menutupi kartu misi. */
+    .adventure .controls { gap: 4px; }
+    .adventure .hud .icon-button { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+    .adventure .hud .progress span { display: none; }
+    .adventure .hud .progress { min-width: 0; padding-inline: 8px; }
+    .adventure .mission-pin:nth-child(n) { padding-top: 62svh; }
+    .adventure .map-cast { bottom: 40%; }
+    .map-shortcuts { bottom: 56px; gap: 6px; }
+    .map-shortcuts .guide-button { min-height: 36px; padding: 4px 11px; font-size: .8rem; }
+    .map-shortcuts .map-start { flex-basis: 100%; min-height: 44px; justify-content: center; }
+    .adventure .guide { bottom: 10px; }
+}
+@media (max-width: 620px) {
+    /* Kotak nama siswa terlalu sempit di HP; nama sudah tampil di Beranda. */
+    .chapter-hud .chapter-student { display: none; }
+    /* Maskot di atas petunjuk cukup kecil supaya kegiatan langsung terlihat. */
+    .storybook-chapter.storybook-chapter.storybook-chapter .chapter-scene :not(.storybook-specialists) > .mascot-line[data-above-frame] .mascot-peek { width: auto; }
+    .storybook-chapter.storybook-chapter.storybook-chapter .chapter-scene :not(.storybook-specialists) > .mascot-line[data-above-frame] .mascot-peek img { max-height: 104px; width: auto; margin-inline: auto; }
+    .action-guide { padding: 10px 12px 12px; }
+    .action-guide .opening-guide-mascot { max-height: 92px; margin-bottom: -6px; }
+    /* Bab 1: formulir tebakan tidak boleh melebar. */
+    .storybook-chapter .chapter-scene .prediction-card .prediction-confidence { flex-wrap: wrap; }
+    .storybook-chapter .chapter-scene .prediction-card .prediction-confidence label { flex: 1 1 calc(50% - 6px); }
+    .prediction-card, .prediction-fields, .prediction-field textarea { min-width: 0; max-width: 100%; }
+    .storybook-garden .match-pictures .match-picture-label { font-size: 1rem; overflow-wrap: normal; hyphens: auto; }
+    /* Bab 2: urutan segmen satu baris. */
+    .segment-steps { gap: 4px; }
+    .segment-steps li { padding: 4px 9px; font-size: .8rem; }
+    .segment-steps li + li::before { left: -6px; }
+    /* Bab 2: kartu sebab-akibat tetap berbentuk kartu di HP. */
+    .chapter-two .storybook-activity .library-card:not(.is-matched):not(.is-drop-target):not([aria-pressed="true"]) {
+        background: linear-gradient(#fff9e8, #f2e3c1); border-color: #c6ac80; box-shadow: 0 3px #af9466;
+    }
+    .chapter-two .library-pairs { gap: 8px; }
+    .chapter-two .library-pairs .library-card { font-size: .86rem; }
+    .chapter-two .library-cause-art { display: none; }
+    /* Tombol bawah tidak terlipat dua baris. */
+    .chapter-nav .chapter-button { white-space: nowrap; font-size: .98rem; }
+}
+
+/* Bab 2 cerita: buku yang bisa dibalik halamannya, tanpa kotak gulir. */
+.library-book.story-spread { position: relative; }
+.library-book.story-spread .library-book-head { display: block; }
+.library-book.story-spread .library-segment-label { margin-bottom: 4px; }
+.checkpoint-tag { display: inline-block; margin-right: 4px; padding: 1px 9px; border-radius: 999px; background: #2f6f86; color: #fff; font-size: .78rem; font-weight: 800; vertical-align: 1px; }
+.library-checkpoint textarea::placeholder { color: #9a8a6c; }
+.story-measure { position: absolute; left: 0; top: 0; z-index: -1; visibility: hidden; pointer-events: none; }
+.story-measure .library-passage { position: relative; }
+.story-page-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 6px; }
+.story-page-foot small { color: #8a7350; font-weight: 700; font-size: .8rem; }
+.story-turn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 16px; border: 2px solid #c79a4c; border-radius: 999px; background: linear-gradient(#ffe9a8, #f2c25c); box-shadow: 0 3px #b07d2c; color: #3e2a0c; font: 800 .95rem/1 'Plus Jakarta Sans', sans-serif; cursor: pointer; }
+.story-turn span { font-size: 1.3rem; line-height: .8; }
+.story-turn.is-back { background: #fff8e6; border-color: #d8c08e; box-shadow: 0 3px #c3aa82; }
+.story-turn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.story-turn:active { transform: translateY(2px); box-shadow: none; }
+.story-turn:focus-visible { outline: 3px solid #08658d; outline-offset: 2px; }
+@media (min-width: 921px) {
+  .chapter-two .library-book.story-spread .library-page { overflow: hidden; }
+  .chapter-two .library-book.story-spread .library-page.is-form-page { overflow: hidden auto; scrollbar-width: thin; }
+  .chapter-two .library-book.story-spread .story-text-page .library-passage { flex: 1 1 auto; overflow: hidden; padding-right: 0; }
+  .chapter-two .library-book.story-spread .story-continued { flex: none; overflow: visible; padding-right: 0; }
+  .chapter-two .library-book.story-spread .story-continued > p,
+  .chapter-two .library-book.story-spread .story-measure .library-passage > p { font-size: clamp(1.02rem, 1.15vw, 1.2rem); line-height: 1.6; margin: 0 0 .6em; }
+  .chapter-two .library-book.story-spread .story-text-page:has(.story-continued) .story-continued { flex: 1 1 auto; }
+  .chapter-two .library-book.story-spread .library-page .library-story-art { display: block; flex: 1 1 0; min-height: 0; height: auto; }
+  .chapter-two .library-book.story-spread .library-checkpoint { flex: none; margin-top: auto; }
+  .chapter-two .library-book.story-spread .library-story-art + .library-checkpoint { margin-top: 10px; }
+  .chapter-two .library-book.story-spread .library-checkpoint + .story-page-foot { margin-top: 6px; }
+}
+@media (max-width: 920px) {
+  .story-measure { display: none; }
+}
+
+/* Bab 2 Stabilo Digital: bacaan dibagi ke halaman buku, bukan kotak gulir kecil. */
+.chapter-two .library-tools .library-hint:empty { display: none; }
+.chapter-two .library-tools .library-hint { padding: 6px 8px; border-radius: 10px; background: #fff3d6; color: #6b4520; }
+@media (min-width: 921px) {
+  .chapter-two .highlight-spread .library-page { align-self: stretch; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .chapter-two .highlight-spread .library-highlight-passage,
+  .chapter-two .story-measure .library-highlight-passage {
+    flex: none;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .chapter-two .highlight-spread .library-highlight-passage > p,
+  .chapter-two .story-measure .library-highlight-passage > p { font-size: clamp(1rem, 1.12vw, 1.15rem); line-height: 1.6; margin: 0 0 .55em; }
+  .chapter-two .highlight-spread .story-page-foot { margin-top: auto; }
+}
+.library-highlight-passage .highlight-sentence { padding: 1px 0; border-radius: 4px; cursor: crosshair; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.library-highlight-passage .highlight-sentence:hover { background: #eadfbd; }
+.library-highlight-passage .highlight-sentence:focus-visible { outline: 3px solid #08658d; outline-offset: 1px; }
+.library-highlight-passage .highlight-sentence[data-mark="explicit"] { background: #b5dbf3; box-shadow: inset 0 -2px #4f99c8; }
+.library-highlight-passage .highlight-sentence[data-mark="implicit"] { background: #f9d19a; box-shadow: inset 0 -2px #d98b4f; }
+/* Panel "Pilih Stabilo" ringkas di laptop pendek, supaya buku tidak ikut diperkecil. */
+@media (min-width: 921px) and (max-height: 820px) {
+  .chapter-two .library-detective .library-tools { align-self: center; gap: 8px; padding: 14px; }
+  .chapter-two .library-detective .library-tools .library-markers { display: none; }
+  .chapter-two .library-detective .library-tools h3 { margin: 0; }
+  .chapter-two .library-detective .library-tools p { margin: 0; font-size: .9rem; line-height: 1.35; }
+}
+/* Tombol balik halaman berada di baris sendiri di bawah kedua halaman, jadi halaman penuh untuk bacaan. */
+@media (min-width: 921px) {
+  .storybook-chapter.chapter-two .chapter-scene .library-book:is(.story-spread, .highlight-spread) {
+    grid-template-rows: minmax(0, 1fr) 42px;
+    row-gap: 0;
+    padding-block-end: calc(clamp(88px, 12.5dvh, 124px) - 42px);
+  }
+  .chapter-two :is(.story-spread, .highlight-spread) > .story-page-foot { grid-row: 2; align-self: center; margin: 0; padding: 0; }
+  .chapter-two :is(.story-spread, .highlight-spread) > .story-page-foot[data-side="left"] { grid-column: 1; }
+  .chapter-two :is(.story-spread, .highlight-spread) > .story-page-foot[data-side="right"] { grid-column: 2; }
+  .chapter-two :is(.story-spread, .highlight-spread) .story-turn { min-height: 36px; padding: 5px 14px; font-size: .9rem; }
+}
+
+/* Perintah stabilo ada di panel "Pilih Stabilo", berwarna sesuai stabilo yang dipilih. */
+.chapter-two .library-detective .library-tools .library-prompt {
+  max-inline-size: none;
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 5px solid #3885bd;
+  border-radius: 10px;
+  background: #e7f1f6;
+  color: #1d4357;
+  font-size: .95rem;
+  line-height: 1.4;
+}
+.chapter-two .library-detective .library-tools .library-prompt[data-kind="implicit"] { border-left-color: #d88540; background: #fbeedd; color: #5a3412; }
+.chapter-two .library-tools .library-tools-tip { font-size: .85rem; line-height: 1.35; opacity: .92; }
+
+/* Jeda Prediksi satu lembar penuh: pertanyaan di kiri, tempat menulis di kanan. */
+.story-form-question { display: flex; flex-direction: column; justify-content: safe center; gap: 10px; height: 100%; overflow: hidden; font-size: clamp(1rem, 1.15vw, 1.2rem); line-height: 1.45; color: #23465a; }
+.story-form-question strong { font-weight: 800; }
+.story-form-tip { font-size: .9rem; font-weight: 700; color: #7a5a2c; }
+.chapter-two .story-spread .story-form-answer { display: flex; flex-direction: column; gap: 8px; height: 100%; margin: 0; }
+.chapter-two .story-spread .story-form-answer textarea { flex: 1 1 auto; min-height: 90px; resize: none; }
+.chapter-two .story-spread .library-story-art.is-full-page { flex: 1 1 0; min-height: 0; width: 100%; margin: 0; object-fit: contain; max-height: none; }
+@media (min-width: 921px) and (max-height: 700px) {
+  .chapter-two .library-detective .library-tools .library-tools-tip { display: none; }
+  .chapter-two .library-detective .library-tools .library-marker { min-height: 40px; padding-block: 6px; }
+}
+.chapter-two :is(.story-spread, .highlight-spread) .library-passage > p:last-child { margin-bottom: 0; }
+/* Di HP bacaan Stabilo tampil utuh dan digulir bersama halaman, bukan kotak gulir kecil. */
+@media (max-width: 920px) {
+  .chapter-two .highlight-spread .library-highlight-passage { max-height: none; overflow: visible; }
+  .chapter-two .highlight-spread .story-measure { display: none; }
+}
+
+/* Bab 3 di laptop pendek: pertanyaan sudah dibacakan kartu pemandu di kiri, jadi di buku cukup pilihan aksinya. */
+@media (min-width: 921px) {
+  .chapter-three .action-choices .action-options legend {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .chapter-three .action-choices .action-options { padding-top: 2px; }
+  .chapter-hud .chapter-student { flex: none; white-space: nowrap; }
+}
+@media (min-width: 921px) and (max-height: 720px) {
+  .storybook-chapter .chapter-scene .storybook-spread.action-case {
+    height: min(calc(100dvh - 236px), 560px);
+    padding-block: 22px 30px;
+  }
+  .chapter-three .chapter-scene .mascot-line .mascot-peek img { max-height: 17dvh; }
+  .chapter-three .chapter-scene .mascot-line .mascot-cloud { padding: 10px 12px; font-size: .95rem; }
+  .chapter-three .action-options { gap: 7px; }
+  .chapter-three .action-option { min-height: 44px; padding: 6px 10px 6px 8px; gap: 9px; font-size: .9rem; line-height: 1.3; }
+  .chapter-three .action-option::before { width: 28px; height: 28px; font-size: .9rem; }
+  .chapter-three .action-feedback { padding: 7px 10px; font-size: .88rem; line-height: 1.4; }
+  .chapter-three .action-reason fieldset label { min-height: 36px; padding: 4px 8px; font-size: .84rem; }
+  .chapter-three .action-case.is-solved .action-situation .action-scene { height: 78px; }
+}
+@media (min-width: 921px) and (max-height: 720px) {
+  /* Aksi yang benar sudah dijelaskan di halaman kiri; halaman kanan cukup untuk alasan. */
+  .chapter-three .action-case.is-solved .action-choices .action-options { display: none; }
+  .chapter-three .action-reason { gap: 3px; padding: 6px 8px; }
+  .chapter-three .action-reason legend { font-size: .92rem; line-height: 1.25; }
+  .chapter-three .action-reason fieldset { gap: 2px; }
+  .chapter-three .action-reason fieldset label { min-height: 0; padding: 3px 6px; line-height: 1.3; }
+  .chapter-three .action-reason input[type="radio"] { width: 18px; height: 18px; }
+  .chapter-three .action-evidence summary { font-size: .82rem; }
+}
+
+/* Bab 2 Cek & Buktikan: cerita dibaca ulang di jendela lebar, bukan kotak gulir kecil di halaman. */
+.game-dialog.library-reread { max-width: none; width: min(94vw, 820px); max-height: calc(100svh - 36px); overflow: auto; }
+.game-dialog.library-reread h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin-bottom: 4px; }
+.game-dialog.library-reread .library-reread-tip { margin: 0 0 10px; font-weight: 700; color: #6b4a1e; }
+.game-dialog.library-reread { text-align: start; padding-top: 0; }
+.library-reread-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px 6px; background: #fdf3d6; }
+.game-dialog.library-reread .library-reread-head h2 { margin: 0; }
+.library-reread-text { max-width: 68ch; margin-inline: auto; }
+.game-dialog.library-reread .library-reread-text p { margin: 0 0 .8em; font-size: clamp(1.02rem, 1.25vw, 1.15rem); line-height: 1.6; text-align: start; }
+.library-reread-open { justify-self: start; align-self: start; }

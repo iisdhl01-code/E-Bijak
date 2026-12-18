@@ -105,6 +105,13 @@ export const chapterOne = {
   },
   prediction: {
     prompt: "Menurutmu, apa penyebab bau di belakang kantin? Apa yang akan dilakukan Sari dan Raka? Tulis juga alasanmu.",
+    /** Kolom "Tebak Isi Bacaan!" sesuai storyboard L-04: penyebab bau, rencana aksi, alasan, dan tingkat keyakinan. */
+    fields: [
+      { id: "cause", label: "Penyebab bau", placeholder: "Menurutku baunya berasal dari …" },
+      { id: "plan", label: "Rencana aksi Sari & Raka", placeholder: "Sari dan Raka akan …" },
+      { id: "reason", label: "Alasanku", placeholder: "Karena di video aku melihat …" },
+    ],
+    confidence: ["Sangat yakin", "Cukup yakin", "Belum yakin"],
     starter: "Menurutku baunya berasal dari … Sari dan Raka akan … karena aku melihat …",
     allowText: true,
     /** Pilihan tebakan siap pilih. Kosong berarti siswa menulis tebakannya sendiri. */
@@ -113,7 +120,7 @@ export const chapterOne = {
   dialogue: {
     opening: [
       { speaker: "bijak", expression: "happy", text: "Halo, Sahabat BIJAK! Ada misteri di SD Harapan: bau menyengat muncul di belakang kantin, padahal besok ada kunjungan wali murid!" },
-      { speaker: "bijak", expression: "pointing", text: "Tonton video “Misteri Bau di Belakang Kantin” bersama Sari dan Raka. Perhatikan setiap petunjuk yang kamu lihat." },
+      { speaker: "bijak", expression: "pointing", text: "Simak video Misteri Bau di Belakang Kantin! Jawab pertanyaan jeda, lalu tulis tebakanmu sebelum membaca ceritanya di Bab 2." },
       { speaker: "bijak", expression: "thinking", text: "Video akan berhenti sebentar untuk menanyakan tebakanmu. Simpan dugaanmu agar nanti bisa kamu buktikan di Bab 2." },
     ],
     poster: [

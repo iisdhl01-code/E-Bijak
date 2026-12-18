@@ -23,6 +23,7 @@ import {
 import { useSession } from "../../state/SessionContext";
 import type { ChapterTwoState, Verification } from "../../state/types";
 import type { DialogueLine } from "../../types";
+import { HighlightBook } from "./HighlightBook";
 import { Paragraphs, StoryPage } from "./StoryPage";
 
 const art = (folder: string, file: string) => `assets/chapter-2/${folder}/${file}`;
@@ -64,6 +65,20 @@ function InfographicLabels({ full = false }: { full?: boolean }) {
   );
 }
 
+/** Penunjuk alur baca sesuai storyboard: Segmen 1 → Segmen 2 → Segmen 3 → Infografis. */
+function SegmentSteps({ current }: { current: number }) {
+  const steps = [...Array.from({ length: chapterTwo.segmentCount }, (_, index) => `Segmen ${index + 1}`), "Infografis"];
+  return (
+    <ol className="segment-steps" aria-label={`Segmen ${current} dari ${chapterTwo.segmentCount}`}>
+      {steps.map((label, index) => (
+        <li key={label} data-state={index + 1 < current ? "done" : index + 1 === current ? "current" : undefined} aria-current={index + 1 === current ? "step" : undefined}>
+          {label}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function shuffle<T>(items: T[]): T[] {
   const copy = [...items];
   for (let index = copy.length - 1; index > 0; index--) {
@@ -79,7 +94,6 @@ export function ChapterTwoPage() {
   const state = student!.chapterTwo;
   const prediction = student!.chapterOne.prediction;
   const suspectLabel = chapterOne.video.suspects.find((item) => item.id === student!.chapterOne.suspect)?.label ?? null;
-  const [segmentNumber, setSegmentNumber] = useState(() => Math.max(2, ...Object.keys(state.checkpoints).map(Number).filter((n) => n < chapterTwo.segmentCount).map((n) => n + 1)));
   const [toast, setToast] = useState<{ message: string; correct: boolean } | null>(null);
   const [reminder, setReminder] = useState<string | null>(null);
   const [marker, setMarker] = useState<EvidenceKind>("explicit");
@@ -89,6 +103,7 @@ export function ChapterTwoPage() {
   const [pairHint, setPairHint] = useState("");
   const [effectFeedback, setEffectFeedback] = useState<Record<string, string>>({});
   const [viewerOpen, setViewerOpen] = useState(false);
+  const [rereadOpen, setRereadOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [verifyDraft, setVerifyDraft] = useState<Verification>(state.verification ?? { status: "confirmed", explanation: "" });
   const [verifyChosen, setVerifyChosen] = useState(Boolean(state.verification));
@@ -115,12 +130,7 @@ export function ChapterTwoPage() {
   const onNavigate = useCallback(
     (scene: number): string | null => {
       let current = state;
-      if (current.scene === 3 && scene === 4 && !current.readingComplete) {
-        if (segmentNumber < chapterTwo.segmentCount) {
-          if (!current.checkpoints[segmentNumber]) return "Simpan tebakan bagian ini sebelum membuka bagian berikutnya.";
-          setSegmentNumber(segmentNumber + 1);
-          return null;
-        }
+      if (current.scene === 4 && scene === 5 && !current.readingComplete) {
         const read = finishReading(current);
         if (!read.ok) return read.error;
         current = read.state;
@@ -131,7 +141,7 @@ export function ChapterTwoPage() {
       save(result.state);
       return null;
     },
-    [state, prediction, segmentNumber, save],
+    [state, prediction, save],
   );
 
   function submitProof(event: FormEvent) {
@@ -237,8 +247,9 @@ export function ChapterTwoPage() {
       scene={state.scene}
       worldFor={worldUrl}
       simpleIcons
-      stageDialogueLength={(scene) => (scene === 1 ? chapterTwo.welcome.length : scene === 4 ? infographicLines.length : 0)}
-      stageTitle={(scene) => (scene === 8 && !state.completed ? "Ringkasan Misi Kedua" : chapterTwo.stages[scene - 1])}
+      stageDialogueLength={(scene) => (scene === 1 ? chapterTwo.welcome.length : scene === 5 ? infographicLines.length : 0)}
+      stageTitle={(scene) => (scene === 9 && !state.completed ? "Ringkasan Misi Kedua" : chapterTwo.stages[scene - 1])}
+      nextLabel={(scene) => (scene === 2 || scene === 3 ? "Lanjut Segmen" : undefined)}
       onNavigate={onNavigate}
       onSceneChange={() => setToast(null)}
       finish={{ label: "Lanjut ke Bab 3", to: "/petualangan/misi/pilih-aksimu" }}
@@ -248,7 +259,7 @@ export function ChapterTwoPage() {
             return (
               <div className="storybook-spread storybook-opening library-welcome">
                 <div className="storybook-opening-guide">
-                  <OpeningGuide lines={chapterTwo.welcome} index={context.lineIndex} />
+                  <OpeningGuide lines={chapterTwo.welcome} index={context.lineIndex} listen />
                 </div>
                 <figure className="storybook-opening-art">
                   <img src={asset(art("environment", "reading-nook.webp"))} alt="Sudut baca dengan rak buku dan cahaya dari jendela." />
@@ -256,18 +267,19 @@ export function ChapterTwoPage() {
               </div>
             );
           case 2:
-          case 3: {
-            const number = scene === 2 ? 1 : segmentNumber;
+          case 3:
+          case 4: {
+            const number = scene - 1;
             return (
               <div className="library-layout">
-                <Dialogue lines={[{ speaker: "bijak", text: "Baca pelan-pelan. Perhatikan tindakan Sari dan Raka, lalu cari petunjuk untuk tebakanmu." }]} aboveFrame active={context.active} />
+                <Dialogue lines={[{ speaker: "bijak", text: number < chapterTwo.segmentCount ? "Baca pelan-pelan sampai halaman terakhir (tekan Balik halaman bila ada). Lalu tulis tebakanmu di kotak Jeda Prediksi dan tekan Lanjut Segmen." : "Ini segmen terakhir. Baca sampai cerita habis (tekan Balik halaman bila ada), lalu lanjut ke infografis." }]} aboveFrame active={context.active} />
                 <div className="library-book-stack">
+                  <SegmentSteps current={number} />
                   <StoryPage
                     key={number}
                     number={number}
                     answer={state.checkpoints[number] ?? ""}
                     readingComplete={state.readingComplete}
-                    onBack={scene === 3 ? () => setSegmentNumber(Math.max(2, number - 1)) : undefined}
                     onSave={(answer) => {
                       const result = saveCheckpoint(state, number, answer);
                       if (!result.ok) return result.error;
@@ -280,7 +292,7 @@ export function ChapterTwoPage() {
               </div>
             );
           }
-          case 4:
+          case 5:
             return (
               <div className="library-layout">
                 <Dialogue lines={infographicLines} stage aboveFrame index={context.lineIndex} onIndexChange={context.setLineIndex} active={context.active} />
@@ -293,7 +305,7 @@ export function ChapterTwoPage() {
                 </div>
               </div>
             );
-          case 5:
+          case 6:
             return (
               <div className="library-layout">
                 <Dialogue lines={[{ speaker: "bijak", text: "Bandingkan pikiran awalmu dengan cerita. Pilih sendiri apakah tebakanmu tepat atau perlu diperbaiki." }]} aboveFrame active={context.active} />
@@ -310,10 +322,9 @@ export function ChapterTwoPage() {
                         <Link className="chapter-button small" to="/petualangan/misi/amati-prediksi">Kembali ke Bab 1</Link>
                       </div>
                     )}
-                    <details className="library-evidence-reading">
-                      <summary>Lihat kembali bukti dari cerita</summary>
-                      <div><Paragraphs segments={segmentsRead} /></div>
-                    </details>
+                    <button className="chapter-button small library-reread-open" type="button" aria-haspopup="dialog" onClick={() => { playTone(); setRereadOpen(true); }}>
+                      Baca Ulang Cerita
+                    </button>
                   </div>
                   {prediction ? (
                     <form onSubmit={submitProof}>
@@ -341,7 +352,7 @@ export function ChapterTwoPage() {
                 </div>
               </div>
             );
-          case 6:
+          case 7:
             return (
               <div className="library-layout library-detective">
                 <div className="library-board library-tools">
@@ -363,26 +374,17 @@ export function ChapterTwoPage() {
                       {chapterTwo.evidence[kind].label}
                     </button>
                   ))}
-                  <p>Tersurat ditulis langsung. Tersirat disimpulkan dari petunjuk di dalam bacaan.</p>
-                  <p>Ketuk kalimat dengan stabilo yang dipilih. Ketuk lagi dengan stabilo yang sama untuk menghapus.</p>
+                  <p className="library-prompt" data-kind={marker}>{chapterTwo.evidence[marker].prompt}</p>
+                  <p className="library-tools-tip">Tersurat: ditulis langsung. Tersirat: disimpulkan dari petunjuk. Ketuk kalimat lagi untuk menghapus.</p>
+                  <p className="library-hint" role="status">{evidenceHint}</p>
                 </div>
-                <div className="library-board library-book storybook-activity library-spread">
-                  <div className="library-page">
-                    <h3 className="chapter-visually-hidden">{chapterTwo.readingTitle}</h3>
-                    <p className="library-prompt">{chapterTwo.evidence[marker].prompt}</p>
-                    <p className="library-hint" role="status">{evidenceHint}</p>
-                  </div>
-                  <div className="library-passage library-highlight-passage" tabIndex={0} aria-label="Bacaan untuk ditandai">
-                    <Paragraphs segments={segmentsRead} interactive marks={marks} feedback={sentenceFeedback} onSentence={(id) => applyMarker(id)} />
-                  </div>
-                  <p className="library-scroll-hint" aria-hidden="true">Gulir ke bawah untuk membaca semua kalimat ↓</p>
-                </div>
+                <HighlightBook segments={segmentsRead} marks={marks} feedback={sentenceFeedback} onSentence={(id) => applyMarker(id)} />
               </div>
             );
-          case 7:
+          case 8:
             return (
               <div className="library-layout">
-                <Dialogue lines={[{ speaker: "bijak", text: "Seret kartu sebab ke akibatnya. Kamu juga bisa memilih sebab, lalu ketuk akibat yang cocok." }]} aboveFrame active={context.active} />
+                <Dialogue lines={[{ speaker: "bijak", text: "Seret kartu sebab ke akibatnya, atau pilih sebab lalu ketuk akibatnya. Setiap pasangan yang cocok menjadi kalimat dengan kata karena, sehingga, atau akibatnya." }]} aboveFrame active={context.active} />
                 <div className="library-board storybook-activity" style={{ "--pair-art": cssUrl(art("minigame", "pairs.webp")) } as CSSProperties}>
                   <div className="library-pairs" onPointerMove={dragMove} onPointerUp={(event) => dragEnd(event, true)} onPointerCancel={(event) => dragEnd(event, false)}>
                     <div role="group" aria-label="Sebab">
@@ -437,6 +439,22 @@ export function ChapterTwoPage() {
                       <p className="library-hint" role="status">{pairHint}</p>
                     </div>
                   </div>
+                  {Object.keys(state.pairs).length ? (
+                    <div className="pair-sentences">
+                      <strong>Kalimat sebab-akibat yang kamu susun:</strong>
+                      <ol>
+                        {pairKeys.filter((key) => state.pairs[key]).map((key) => {
+                          const pairItem = chapterTwo.pairs[key];
+                          const [before, after] = pairItem.sentence.split(pairItem.connector);
+                          return (
+                            <li key={key}>
+                              {before}<mark>{pairItem.connector}</mark>{after}
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    </div>
+                  ) : null}
                 </div>
               </div>
             );
@@ -483,7 +501,7 @@ export function ChapterTwoPage() {
         onClose={() => {
           setViewerOpen(false);
           showZoom(1);
-          if (state.scene === 4 && !state.infographicSeen) save(seeInfographic(state));
+          if (state.scene === 5 && !state.infographicSeen) save(seeInfographic(state));
         }}
         className="game-dialog chapter-dialog library-viewer"
         labelledBy="library-infographic-title"
@@ -516,6 +534,17 @@ export function ChapterTwoPage() {
             <img src={asset(art("infographic", "sorting.webp"))} alt="Contoh sampah organik, anorganik, dan B3" draggable={false} />
             <InfographicLabels full />
           </div>
+        </div>
+      </GameDialog>
+
+      <GameDialog open={rereadOpen} onClose={() => setRereadOpen(false)} className="game-dialog chapter-dialog library-reread" labelledBy="library-reread-title">
+        <header className="library-reread-head">
+          <h2 id="library-reread-title" tabIndex={-1}>{chapterTwo.readingTitle}</h2>
+          <form method="dialog"><button className="chapter-button small primary">Tutup</button></form>
+        </header>
+        <p className="library-reread-tip">Cari kalimat yang membuktikan tebakanmu, lalu tutup untuk memilih Tepat atau Perlu Diperbaiki.</p>
+        <div className="library-reread-text">
+          <Paragraphs segments={segmentsRead} />
         </div>
       </GameDialog>
 

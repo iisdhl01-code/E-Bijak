@@ -117,6 +117,13 @@ export function playTone(frequency = 523, endFrequency = 659, volume = 0.16): vo
   if (context) note(context, frequency, endFrequency, volume, context.currentTime, 0.2);
 }
 
+/** Bunyi pop halus saat kursor diarahkan ke kartu Daftar Isi (storyboard L-02). */
+export function playPop(): void {
+  if (!preferences.effects) return;
+  const context = audioContext();
+  if (context) note(context, 620, 990, 0.07, context.currentTime, 0.08, "sine");
+}
+
 /** Bunyi "ting" untuk jawaban benar. */
 export const playCorrect = () => playTone(659, 880);
 /** Bunyi lembut untuk ajakan mencoba lagi. */
@@ -157,6 +164,48 @@ export function playTetot(): void {
   const now = context.currentTime;
   note(context, 311, 311, 0.1, now, 0.2, "square");
   note(context, 207, 196, 0.12, now + 0.22, 0.42, "square");
+}
+
+/** Kicau burung ceria (L-06): muncul bersama animasi lingkungan bersih. */
+export function playBirdsong(): void {
+  if (!preferences.effects) return;
+  const context = audioContext();
+  if (!context) return;
+  const now = context.currentTime;
+  const chirps = [0, 0.11, 0.22, 0.52, 0.6, 0.68, 0.98, 1.06];
+  chirps.forEach((offset, index) => {
+    const high = 3000 + (index % 3) * 450;
+    note(context, high, high * 1.35, 0.05, now + offset, 0.09, "sine");
+  });
+}
+
+/** Efek peringatan lembut (L-06): muncul bersama animasi lingkungan tercemar, tanpa bunyi yang menakutkan. */
+export function playSoftWarning(): void {
+  if (!preferences.effects) return;
+  const context = audioContext();
+  if (!context) return;
+  const now = context.currentTime;
+  note(context, 440, 440, 0.09, now, 0.22, "triangle");
+  note(context, 370, 349, 0.09, now + 0.24, 0.34, "triangle");
+}
+
+/** Drumroll singkat lalu chime saat skor kuis dihitung (L-07). */
+export function playDrumrollChime(): void {
+  if (!preferences.effects) return;
+  const context = audioContext();
+  if (!context) return;
+  const now = context.currentTime;
+  for (let hit = 0; hit < 18; hit++) note(context, 150, 110, 0.05 + hit * 0.004, now + hit * 0.06, 0.07, "triangle");
+  [784, 1047, 1319].forEach((frequency, index) => note(context, frequency, frequency, 0.12, now + 1.15 + index * 0.09, 0.6, "sine"));
+}
+
+/** Bunyi chime saat sertifikat berhasil diunduh (L-08). */
+export function playChime(): void {
+  if (!preferences.effects) return;
+  const context = audioContext();
+  if (!context) return;
+  const now = context.currentTime;
+  [1047, 1319, 1568].forEach((frequency, index) => note(context, frequency, frequency, 0.11, now + index * 0.08, 0.7, "sine"));
 }
 
 /** Memudarkan halaman sebentar sebelum pindah, sama seperti leaveScene() di versi lama. */
